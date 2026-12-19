@@ -431,6 +431,8 @@ fun init_thy ignore_imports {thy_qualifier, base_dir, additional_libs, configs, 
    in Resources.begin_theory thy_record parents
    |> Config.put_global Printer.show_markup false
    |> Config.put_global Printer.show_type_emphasis false
+   (*clients carry printed text elsewhere: no term bindings folded, unless a client says so*)
+   |> Config.put_global Show_Term_Bindings.show_term_bindings false
    |> (fn thy =>
       let val ctxt = Proof_Context.init_global thy
           val keywords = Thy_Header.get_keywords thy

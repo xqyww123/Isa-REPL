@@ -114,6 +114,9 @@ fun pack_context s_expr ctxt =
   let val thm = RPC_Pretty.thm_packer s_expr ctxt
       val typ = typ_packer s_expr ctxt
       val term= term_packer s_expr ctxt
+      (*a binding's body as it is, not with the other bindings folded into it*)
+      val bound_term =
+        term_packer s_expr (Config.put_generic Show_Term_Bindings.show_term_bindings false ctxt)
       open MessagePackBinIO.Pack
       val pack_var = packString o RPC_Pretty.string_of_var
    in fn ({
@@ -126,7 +129,7 @@ fun pack_context s_expr ctxt =
     packTuple5 (
         packPairList (packString, packList thm),
         packList thm,
-        packPairList (pack_var, packPair (typ, term)) o Vartab.dest,
+        packPairList (pack_var, packPair (typ, bound_term)) o Vartab.dest,
         packPair (packPairList (pack_var, typ) o Vartab.dest, packPairList (pack_var, packList packString) o Vartab.dest),
         packList (term o Thm.term_of))
       ( local_facts: (string * thm list) list,

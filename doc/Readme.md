@@ -117,6 +117,13 @@ Two different files are never loaded under one long name: the second request is 
 ### Theory header options
 
 A theory the server evaluates itself (`eval`, `file`) honours the options of its header, as Isabelle does for a theory file (`theory T imports Main options [quick_and_dirty = false] begin`). They apply to that theory's body only, not to its imports nor to the theories importing it; options set by the client (`configs`, `config`, `declare`) take precedence. If the header's `condition` is false, the theory is skipped silently: no error, its body has no effect (the traced state reads `skipped theory` or `skipped proof`, and inside a skipped proof the flags `is_toplevel`, `is_theory`, `is_proof` and `has_goal` are all false), `end` records a theory that holds only its header, and `file` returns no errors. The reason is not reported to the client.
+
+### Term bindings
+
+In theories that import `Performant_Isabelle_ML`, the printer can fold a subterm back to a name such as `?x` bound by `let` or an `is` pattern. The REPL turns `show_term_bindings` off by default because clients may reuse the output outside the proof where `?x` is bound.
+
+To enable folding, use `config(["show_term_bindings = true"])` in the current theory or proof, or pass `configs={"show_term_bindings": "true"}` to the `eval` that begins a theory. In Isar, use `declare [[show_term_bindings]]` in a theory or `note [[show_term_bindings]]` in a proof.
+
 ## Contribution
 
 Feel free to open any GitHub issue if you have any feature requests.
