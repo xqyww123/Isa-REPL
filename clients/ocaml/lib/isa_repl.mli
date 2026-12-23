@@ -214,7 +214,8 @@ module Client : sig
   (** Get number of available processors *)
 
   val kill : t -> unit
-  (** Kill the server process *)
+  (** Kill the server process: SIGTERM, so that Isabelle ends the processes it started, and
+      wait until it exits; if it is still running 15 s later, SIGKILL, which orphans them. *)
 end
 
 (** {1 Convenient Type Aliases} *)

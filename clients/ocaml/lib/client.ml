@@ -393,9 +393,18 @@ let set_cmd_timeout client timeout =
   let _ = parse_control response in
   ()
 
-(** Kill the server *)
+(** Kill the entire server: SIGTERM, so that Isabelle ends the processes it started (its ML
+    process, provers, servers), and wait until it exits; if it is still running 15 s later,
+    SIGKILL, which orphans those processes. *)
 let kill client =
-  Unix.kill client.pid Sys.sigkill
+  try
+    Unix.kill client.pid Sys.sigterm;
+    for _ = 1 to 150 do
+      Unix.sleepf 0.1;
+      Unix.kill client.pid 0
+    done;
+    Unix.kill client.pid Sys.sigkill
+  with Unix.Unix_error (Unix.ESRCH, _, _) -> ()
 
 (** Test server connectivity *)
 let test_server ?(timeout=60.0) addr =

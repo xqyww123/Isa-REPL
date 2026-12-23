@@ -4,9 +4,9 @@
 #
 #   repl_server_watch_dog.sh [OPTIONS] ADDR OUTPUT_DIR
 #
-# There is no client-initiated clean shutdown (the server is only killed by the
-# SIGKILL of Client.kill()), so the loop reboots unconditionally; to stop the
-# service, kill this watchdog first, then the server.
+# There is no client-initiated clean shutdown (the server is only killed, by
+# Client.kill(): SIGTERM, then SIGKILL after 15 s), so the loop reboots
+# unconditionally; to stop the service, kill this watchdog first, then the server.
 
 echo 0 > /proc/$$/oom_score_adj 2> /dev/null
 echo -1000 > /proc/$$/oom_score_adj 2> /dev/null

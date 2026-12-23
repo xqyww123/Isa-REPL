@@ -2,6 +2,7 @@ import asyncio
 import msgpack as mp
 import os
 import signal
+import time
 from typing import Any, Callable
 from enum import IntEnum
 from importlib.metadata import version
@@ -785,10 +786,19 @@ class Client:
 
     def kill(self):
         """
-        Kill the entire server
+        Kill the entire server: SIGTERM, so that Isabelle ends the processes it started (its ML
+        process, provers, servers), and wait until it exits; if it is still running 15 s later,
+        SIGKILL, which orphans those processes.
         """
         assert self.pid is not None, "Client not connected"
-        os.kill(self.pid, signal.SIGKILL)
+        try:
+            os.kill(self.pid, signal.SIGTERM)
+            for _ in range(150):
+                time.sleep(0.1)
+                os.kill(self.pid, 0)
+            os.kill(self.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 
     async def path_of_theory(self, theory_name, master_directory):
         """
